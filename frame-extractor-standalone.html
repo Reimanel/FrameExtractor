@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎞️ Unique Frame Extractor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .slider-value {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .result {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .result h2 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        
+        .frame-count {
+            font-size: 36px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .download-btn {
+            background: #28a745;
+            margin-top: 15px;
+        }
+        
+        .download-btn:hover {
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.4);
+        }
+        
+        .file-info {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .file-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        #videoPreview {
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎞️ Unique Frame Extractor</h1>
+        <p class="subtitle">Extract unique frames from videos using smart pixel comparison</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📹</div>
+            <p><strong>Click to upload</strong> or drag and drop</p>
+            <p style="font-size: 12px; color: #999; margin-top: 5px;">Any video format</p>
+            <input type="file" id="fileInput" accept="video/*">
+        </div>
+        
+        <div class="file-info" id="fileInfo">
+            <p class="file-name" id="fileName"></p>
+            <p id="fileSize"></p>
+            <p id="videoDuration"></p>
+        </div>
+        
+        <div class="controls" id="controls" style="display: none;">
+            <div class="control-group">
+                <label>
+                    Sensitivity: <span class="slider-value" id="sensitivityValue">95%</span>
+                </label>
+                <p style="font-size: 12px; color: #999; margin-bottom: 8px;">
+                    Higher = detects smaller changes (better for slides/presentations)
+                </p>
+                <input type="range" id="sensitivity" min="1" max="100" value="95">
+                <div class="slider-labels">
+                    <span>Low (big changes only)</span>
+                    <span>High (detects subtle changes)</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    Sample Rate: <span class="slider-value" id="sampleRateValue">Every 1s</span>
+                </label>
+                <p style="font-size: 12px; color: #999; margin-bottom: 8px;">
+                    How often to check for changes
+                </p>
+                <input type="range" id="sampleRate" min="0.5" max="5" step="0.5" value="1">
+                <div class="slider-labels">
+                    <span>Every 0.5s</span>
+                    <span>Every 5s</span>
+                </div>
+            </div>
+            
+            <button id="extractBtn">🎬 Extract Unique Frames</button>
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">Processing...</p>
+        </div>
+        
+        <div class="result" id="result">
+            <h2>✅ Extraction Complete!</h2>
+            <div class="frame-count" id="frameCount">0</div>
+            <p style="color: #666;">unique frames extracted</p>
+            <button class="download-btn" id="downloadBtn">📥 Download ZIP</button>
+            <button onclick="location.reload()" style="margin-top: 10px; background: #6c757d;">Extract Another Video</button>
+        </div>
+        
+        <div class="footer">
+            ✨ 100% client-side • No uploads • Works offline
+        </div>
+    </div>
+    
+    <video id="videoPreview" muted></video>
+    <canvas id="canvas" style="display: none;"></canvas>
+    
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const controls = document.getElementById('controls');
+        const video = document.getElementById('videoPreview');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const progressContainer = document.getElementById('progressContainer');
+        const result = document.getElementById('result');
+        const sensitivitySlider = document.getElementById('sensitivity');
+        const sampleRateSlider = document.getElementById('sampleRate');
+        
+        let currentFile = null;
+        let extractedFrames = [];
+        
+        // Update slider values
+        sensitivitySlider.addEventListener('input', (e) => {
+            document.getElementById('sensitivityValue').textContent = e.target.value + '%';
+        });
+        
+        sampleRateSlider.addEventListener('input', (e) => {
+            document.getElementById('sampleRateValue').textContent = `Every ${e.target.value}s`;
+        });
+        
+        // Upload area interactions
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            if (!file.type.startsWith('video/')) {
+                alert('Please select a video file');
+                return;
+            }
+            
+            currentFile = file;
+            const url = URL.createObjectURL(file);
+            video.src = url;
+            
+            // Show file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = `Size: ${formatBytes(file.size)}`;
+            
+            video.addEventListener('loadedmetadata', () => {
+                const duration = formatDuration(video.duration);
+                document.getElementById('videoDuration').textContent = `Duration: ${duration}`;
+                fileInfo.style.display = 'block';
+                controls.style.display = 'block';
+                uploadArea.style.display = 'none';
+            }, { once: true });
+        }
+        
+        document.getElementById('extractBtn').addEventListener('click', extractFrames);
+        
+        async function extractFrames() {
+            if (!currentFile) return;
+            
+            controls.style.display = 'none';
+            progressContainer.style.display = 'block';
+            result.style.display = 'none';
+            extractedFrames = [];
+            
+            const sensitivity = parseInt(sensitivitySlider.value);
+            const sampleRate = parseFloat(sampleRateSlider.value);
+            const threshold = (100 - sensitivity) / 10; // Now: 95% sensitivity = 0.5% threshold (detects small changes)
+            
+            const duration = video.duration;
+            const totalFrames = Math.ceil(duration / sampleRate);
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            let lastFrameData = null;
+            let frameIndex = 0;
+            
+            console.log('🎬 Starting extraction...');
+            console.log(`📊 Video duration: ${duration}s`);
+            console.log(`⏱️ Sample rate: ${sampleRate}s`);
+            console.log(`🎯 Threshold: ${threshold}%`);
+            console.log(`📏 Total frames to check: ${totalFrames}`);
+            
+            for (let time = 0; time < duration; time += sampleRate) {
+                video.currentTime = time;
+                
+                await new Promise(resolve => {
+                    video.addEventListener('seeked', resolve, { once: true });
+                });
+                
+                // Draw current frame
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                
+                // Compare with last frame
+                const diff = lastFrameData === null ? 100 : calculateDifference(lastFrameData, imageData.data);
+                const isUnique = diff > threshold;
+                
+                console.log(`⏰ Time ${time.toFixed(1)}s | Diff: ${diff.toFixed(2)}% | Threshold: ${threshold}% | Unique: ${isUnique ? '✅' : '❌'}`);
+                
+                if (isUnique) {
+                    // Frame is different enough, save it
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    
+                    // Create a NEW blob copy to avoid reference issues
+                    const blobCopy = await fetch(URL.createObjectURL(blob)).then(r => r.blob());
+                    
+                    console.log(`💾 Saved frame #${extractedFrames.length + 1} at ${time.toFixed(1)}s (${(blobCopy.size / 1024).toFixed(2)} KB)`);
+                    
+                    extractedFrames.push({
+                        blob: blobCopy,
+                        time: time,
+                        index: extractedFrames.length
+                    });
+                    lastFrameData = new Uint8Array(imageData.data);
+                }
+                
+                frameIndex++;
+                const progress = (frameIndex / totalFrames) * 100;
+                document.getElementById('progressFill').style.width = progress + '%';
+                document.getElementById('progressText').textContent = 
+                    `Processing... ${extractedFrames.length} unique frames found (${Math.round(progress)}%)`;
+            }
+            
+            console.log(`🎉 Extraction complete! Total unique frames: ${extractedFrames.length}`);
+            
+            // Create ZIP
+            await createZIP();
+        }
+        
+        function calculateDifference(data1, data2) {
+            let diff = 0;
+            const sampleSize = 10000; // Sample pixels for speed
+            const step = Math.floor(data1.length / sampleSize);
+            
+            for (let i = 0; i < data1.length; i += step * 4) {
+                diff += Math.abs(data1[i] - data2[i]); // R
+                diff += Math.abs(data1[i+1] - data2[i+1]); // G
+                diff += Math.abs(data1[i+2] - data2[i+2]); // B
+            }
+            
+            return (diff / (sampleSize * 3 * 255)) * 100; // Normalize to 0-100
+        }
+        
+        async function createZIP() {
+            document.getElementById('progressText').textContent = 'Creating ZIP file...';
+            
+            const zip = new JSZip();
+            
+            for (let i = 0; i < extractedFrames.length; i++) {
+                const frame = extractedFrames[i];
+                const filename = `frame_${String(i + 1).padStart(4, '0')}.png`;
+                zip.file(filename, frame.blob);
+            }
+            
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
+            
+            document.getElementById('downloadBtn').onclick = () => {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = currentFile.name.replace(/\.[^/.]+$/, '') + '_frames.zip';
+                a.click();
+            };
+            
+            document.getElementById('frameCount').textContent = extractedFrames.length;
+            progressContainer.style.display = 'none';
+            result.style.display = 'block';
+        }
+        
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>

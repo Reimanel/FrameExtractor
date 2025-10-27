@@ -1,0 +1,5 @@
+{
+  "name": "Unique Frame Extractor",
+  "description": "Extract unique frames from a video and download them as a ZIP file.",
+  "requestFramePermissions": []
+}
